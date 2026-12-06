@@ -23,7 +23,7 @@ setup(
         "uvicorn>=0.24.0",
         "httpx>=0.25.0",
         "pydantic>=2.5.0",
-        "mcp>=0.1.0",
+        "mcp>=1,<2",
         "pillow>=10.0.0",
     ],
     extras_require={

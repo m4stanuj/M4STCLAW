@@ -1,6 +1,22 @@
 import pytest
 from m4stclaw.core.router import classify_task
 
+
+@pytest.mark.parametrize(
+    ("prompt", "task"),
+    [
+        ("Use (C++), please.", "code"),
+        ("C+++ is a label", "speed"),
+        ("The file is named widgetc++", "speed"),
+        ("SQL, please!", "code"),
+        ("This shell has a pythonista theme", "speed"),
+        ("Can we DEEP DIVE into gardening?", "research"),
+        ("", "speed"),
+    ],
+)
+def test_keyword_boundaries(prompt, task):
+    assert classify_task(prompt) == task
+
 def test_classify_speed_task():
     """Tasks requesting quick answers should route to speed chain."""
     speed_queries = [

@@ -61,6 +61,8 @@ def classify_task(prompt: str) -> str:
     text = prompt.lower()
     # Normalize punctuation and split into unique words
     words = set(re.sub(r'[^\w\s]', ' ', text).split())
+    if re.search(r'(?<![\w+])c\+\+(?![\w+])', text):
+        words.add("c++")
     scores = {task: 0 for task in VALID_TASKS}
     
     for task, keywords in TASK_KEYWORDS.items():

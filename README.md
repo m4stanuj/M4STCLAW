@@ -1,153 +1,162 @@
 <div align="center">
 
-# ⚡ M4STCLAW v5.0 — Autonomous Agent Mesh OS
-### Enterprise Autonomous Agent Mesh, Stealth Anti-Bot Scraping, and Intelligent Multi-Provider Neural Router
+# M4STCLAW v3.6 — Autonomous Agent Mesh OS
+### 9-Chain Task Router, Multi-Provider Waterfall, 3-Tier Cognitive Memory & 20-Tool FastMCP Server
 
-[![Release](https://img.shields.io/github/v/release/m4stanuj/M4STCLAW?style=for-the-badge&color=blue)](https://github.com/m4stanuj/M4STCLAW/releases/tag/v5.0.0)
-[![Windows Executable](https://img.shields.io/badge/Windows-Standalone_EXE_(Zero_Install)-0078D6?style=for-the-badge&logo=windows)](https://github.com/m4stanuj/M4STCLAW/releases/download/v5.0.0/m4stclaw-v5.0.0-windows-x64.zip)
-[![Compute Engine](https://img.shields.io/badge/NVIDIA_NIM-H100_Enterprise_Cluster-76B900?style=for-the-badge&logo=nvidia)](https://build.nvidia.com)
-[![Scrapling Anti-Bot](https://img.shields.io/badge/Stealth_Scraper-Scrapling_Engine-FF6F00?style=for-the-badge)](https://github.com/D4Vinci/Scrapling)
-[![MCP Compatible](https://img.shields.io/badge/FastMCP-Model_Context_Protocol-8b5cf6?style=for-the-badge)](https://modelcontextprotocol.io)
+[![CI](https://github.com/m4stanuj/M4STCLAW/actions/workflows/ci.yml/badge.svg)](https://github.com/m4stanuj/M4STCLAW/actions/workflows/ci.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
+[![Scrapling Anti-Bot](https://img.shields.io/badge/Stealth_Scraper-Scrapling-FF6F00?style=for-the-badge)](https://github.com/D4Vinci/Scrapling)
+[![FastMCP](https://img.shields.io/badge/FastMCP-20_Tools-8b5cf6?style=for-the-badge)](https://modelcontextprotocol.io)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22c55e?style=for-the-badge)](LICENSE)
 
 <br/>
 
-<img src="assets/m4stclaw-hero-banner.jpg" alt="M4STCLAW Autonomous Agent Mesh Hero Banner" width="100%" style="border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);" />
+<img src="assets/m4stclaw-hero-banner.jpg" alt="M4STCLAW Autonomous Agent Mesh Hero Banner" width="100%" />
 
 <br/>
 
-**M4STCLAW** is an industrial-strength, autonomous AI Agent Operating System architected by **Mast Anuj ([@m4stanuj](https://github.com/m4stanuj))**. Built for sovereign developers, security researchers, and autonomous agent meshes, it combines zero-cost H100 inference, multi-tier cognitive memory, undetectable anti-bot web scraping, and 24/7 background automation into a single, zero-dependency Windows executable.
+**M4STCLAW** is a local-first Python + FastAPI + FastMCP autonomous agent operating system architected by **Mast Anuj ([@m4stanuj](https://github.com/m4stanuj))**. Designed for zero-local-VRAM workstations and free-tier APIs, it routes requests across 9 specialized task chains (`speed`, `reasoning`, `code`, `vision`, `research`, `agent`, `write`, `pentest`, `offline`), rotates provider API keys with cooldown tracking, preserves context across Working -> Episodic -> Semantic memory tiers, and exposes 20 MCP tools to IDE clients.
 
-[Quick Start](#-quick-start) • [Architecture](#-system-architecture) • [Competitive Benchmark](#-m4stclaw-vs-top-15-ai-repos) • [Live Services](#-live-cloud-endpoints) • [FastMCP Tools](#-fastmcp-tool-ecosystem)
+[Quick Start](#-quick-start) • [Architecture](#-system-architecture) • [Capabilities](#-capabilities--trade-offs) • [FastMCP Tools](#-fastmcp-tool-ecosystem-20-tools) • [Dashboard & Endpoints](#-local-dashboard--optional-tunnels)
 
 </div>
 
 ---
 
-## 🏛️ System Architecture
+## System Architecture
 
-M4STCLAW is engineered with a modular 3-tier reactive hierarchy:
+M4STCLAW orchestrates multi-agent execution, memory recall, and provider fallback cleanly with zero Docker or Redis dependencies required for core runtime:
 
 <div align="center">
-<img src="assets/m4stclaw-architecture.jpg" alt="M4STCLAW 3-Tier Architecture Diagram" width="95%" style="border-radius: 10px;" />
+<img src="assets/m4stclaw-mesh-demo.gif" alt="M4STCLAW Autonomous Agent Mesh Live Flow" width="95%" />
+<br/><br/>
+<img src="assets/m4stclaw-architecture.jpg" alt="M4STCLAW 3-Tier Architecture Diagram" width="95%" />
 </div>
 
 ```mermaid
 graph TD
-    User([User / Autonomous Trigger]) --> Cockpit[Layer 1: LibreChat Cockpit & Dify.ai DSL]
-    Cockpit --> Router[Layer 2: LiteLLM Router & Task Chains]
-    
-    subgraph "Core Orchestration & Tool Mesh"
-        Router --> Scrapling[Scrapling Anti-Bot Crawler & Stealth Search]
-        Router --> Mem0[Mem0 3-Tier Cognitive Memory]
-        Router --> FastMCP[FastMCP 18+ Tool Protocol Bridge]
+    User([User / MCP Client / FastAPI UI]) --> Router[Task Router: 9 Word-Boundary Chains]
+
+    subgraph "Core Orchestration & Memory"
+        Router --> Mesh[MeshOrchestrator: Coder -> Auditor -> Tester]
+        Router --> Cache[Semantic Jaccard Cache >= 0.82]
+        Router --> Mem[3-Tier Memory: Working / Episodic / Semantic]
+        Router --> FastMCP[FastMCP Server: 20 Registered Tools]
     end
-    
-    subgraph "Execution & Inference"
-        Router --> NIM[NVIDIA NIM H100 Enterprise: DeepSeek V4.1 / Llama 3.2]
-        FastMCP --> N8N[n8n 24/7 Background Automation Engine]
-        FastMCP --> Host[Local OS / Playwright / Git / Vercel]
+
+    subgraph "Execution & Free-Tier Waterfall"
+        Router --> Waterfall[Key-Rotated Waterfall: Cerebras, Groq, NVIDIA NIM, Gemini, DeepSeek, Ollama]
+        FastMCP --> Scrapling[Scrapling Stealth Fetch & Search]
+        FastMCP --> LocalTools[Sandboxed Shell, Playwright, Vision OCR, Scope-Locked Pentest]
     end
 ```
 
----
-
-## ⚔️ M4STCLAW vs. Top 15 AI Repos
-
-How M4STCLAW synthesizes and transcends the capabilities of the #1 trending repositories on GitHub:
-
-| Capability | Scrapling / Crawl4AI | Browser-Use | Mem0 | LiteLLM | FastMCP | **M4STCLAW v5.0 (Mesh Edition)** |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Undetectable Anti-Bot Scraping** | ✅ | ❌ | ❌ | ❌ | ❌ | **✅ Built-in (Turnstile & Cloudflare bypass)** |
-| **Zero-Cost Live Web Search** | ❌ | ❌ | ❌ | ❌ | ❌ | **✅ Built-in (Ad-free organic parsing)** |
-| **3-Tier Cognitive Memory** | ❌ | ❌ | ✅ | ❌ | ❌ | **✅ Working → Episodic → Semantic (TF-IDF + Vector)** |
-| **Multi-Provider Fallback Routing** | ❌ | ❌ | ❌ | ✅ | ❌ | **✅ 9 Chains across NVIDIA H100, Groq, Cerebras** |
-| **MCP Native Protocol Support** | ❌ | ❌ | ❌ | ❌ | ✅ | **✅ Native FastMCP with 18+ agentic tools** |
-| **24/7 Background Automation** | ❌ | ❌ | ❌ | ❌ | ❌ | **✅ Integrated n8n autonomous webhook loops** |
-| **Single Portable Windows Binary** | ❌ | ❌ | ❌ | ❌ | ❌ | **✅ `m4stclaw.exe` (Zero Node/Python required)** |
-| **Cloudflare Public Mesh Tunnels** | ❌ | ❌ | ❌ | ❌ | ❌ | **✅ Zero-port-forwarding secure remote links** |
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the complete module map and security boundaries.
 
 ---
 
-## ⚡ Quick Start
+## Capabilities & Trade-Offs
 
-### 1. Download Standalone Executable (Windows x64)
-No Node.js, Python, or Docker required!
-- Download the latest standalone release: **[m4stclaw-v5.0.0-windows-x64.zip](https://github.com/m4stanuj/M4STCLAW/releases/download/v5.0.0/m4stclaw-v5.0.0-windows-x64.zip)**
-- Extract and launch:
-  ```powershell
-  .\m4stclaw.exe
-  ```
+How M4STCLAW combines specialized open-source primitives inside one cohesive local runtime:
 
-### 2. Configure Environment (Optional)
-Create a `.env` file in the same directory:
+| Capability | Focused Single-Purpose Tools | **M4STCLAW v3.6 (Local Mesh)** |
+| :--- | :--- | :--- |
+| **Anti-Bot Web Extraction** | Standalone crawler scripts | Built-in `scrapling_fetch` & `scrapling_search` MCP tools + HTTP fallback |
+| **Task-Aware Provider Routing** | Single-provider client SDK | Word-boundary classifier routing across 9 chains & 11-provider fallback |
+| **API Key Rotation & Cooldowns** | Manual `.env` key swaps | Thread-safe key rotation with automatic per-key rate-limit cooldowns |
+| **3-Tier Cognitive Memory** | Vector DB only | Working (`T1`), cross-session Episodic logs (`T2`), Chroma + TF-IDF Semantic (`T3`) |
+| **Multi-Agent Verification Loop** | One-shot prompt completion | `MeshOrchestrator` cyclic `Coder -> Auditor -> Tester` quality refinement |
+| **MCP Protocol Surface** | Separate servers per tool | Single FastMCP server exposing 20 tools + FastAPI UI on `127.0.0.1:8000` |
+| **Local-First Runtime** | Docker + external cache required | Pure Python `>=3.11` with local SQLite/JSON/Chroma persistence |
+
+---
+
+## Quick Start
+
+### 1. Clone & Install
+
 ```bash
-cp .env.template .env
-```
-```env
-# Optional: Use your custom NVIDIA NIM key (Get free at https://build.nvidia.com)
-NVIDIA_API_KEY=nvapi-your-key-here
+git clone https://github.com/m4stanuj/M4STCLAW.git
+cd M4STCLAW
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -e ".[dev]"
 ```
 
-### 3. Interactive CLI Commands
-Inside `m4stclaw.exe`:
-```text
-M4STCLAW> search latest AI agent benchmarks 2026
-M4STCLAW> scrape https://news.ycombinator.com
-M4STCLAW> agent scrape competitor pricing and generate market summary
-M4STCLAW> model vision
-M4STCLAW> Describe the architecture diagram in ./assets/m4stclaw-architecture.jpg
+### 2. Configure API Keys (`.env`)
+
+Copy `.env.template` to `.env` and add keys only for the providers you want to activate (free tiers supported; `offline` chain targets local Ollama):
+
+```env
+CEREBRAS_API_KEY=...
+GROQ_API_KEY=...
+NVIDIA_API_KEY=...
+GEMINI_API_KEY=...
+DEEPSEEK_API_KEY=...
 ```
+
+### 3. Run the Dashboard & MCP Server
+
+```bash
+python -m m4stclaw.start
+```
+
+Open the local coordinator UI at `http://127.0.0.1:8000`.
 
 <div align="center">
-<img src="assets/m4stclaw-demo.svg" alt="M4STCLAW Interactive Terminal Demo" width="95%" style="border-radius: 8px;" />
+<img src="assets/m4stclaw-demo.svg" alt="M4STCLAW Interactive Workflow Preview" width="95%" />
 </div>
 
----
+### 4. Run Tests & Lint
 
-## 🌐 Live Cloud Endpoints
-
-M4STCLAW is pre-wired to communicate over encrypted Cloudflare HTTPS tunnels:
-
-| Service | Public HTTPS Tunnel | Port | Description |
-| :--- | :--- | :--- | :--- |
-| **LibreChat AI Cockpit** | `https://automation-maximize-ceremony-pointer.trycloudflare.com` | `:3080` | Multi-model chat interface with live MCP tools |
-| **n8n 24/7 Automation** | `https://throughout-charlie-routers-keen.trycloudflare.com` | `:5678` | Autonomous agent trigger and workflow orchestrator |
-| **M4ST-Mesh Bridge** | `https://lucky-contribution-scholarship-composite.trycloudflare.com` | `:3090` | High-speed REST bridge for stealth scraping & search |
+```bash
+pytest tests/ -v
+ruff check m4stclaw tests
+```
 
 ---
 
-## 🛠️ FastMCP Tool Ecosystem
+## Local Dashboard & Optional Tunnels
 
-M4STCLAW exposes 18+ high-level autonomous tools to Antigravity IDE, LibreChat, and Claude Desktop:
+By default, M4STCLAW binds strictly to localhost (`127.0.0.1:8000`) with CORS restricted to localhost origins:
 
-1. `stealth_scrape`: Extract clean Markdown bypassing Cloudflare Turnstile, Akamai, and Datadome.
-2. `web_search_stealth`: Live search without API keys or usage fees.
-3. `n8n_trigger_agent`: Fire-and-forget 24/7 background agent workflows.
-4. `m4st_github_inspector`: Inspect and audit `@m4stanuj` repositories, commits, and releases.
-5. `m4stclaw_smart_route`: Route prompt to the optimal model based on latency, complexity, and cost.
-6. `memory_store` & `memory_recall`: Store and query episodic memories across sessions.
-7. `semantic_cache_lookup`: Sub-5ms cached response for repeated queries.
+| Service | Default Local Address | Purpose |
+| :--- | :--- | :--- |
+| **Coordinator UI & REST API** | `http://127.0.0.1:8000` | Web dashboard, chain inspector, key status & SSE health checks |
+| **FastMCP Tool Server** | Mounted via `server_definitions.py` | 20 MCP tools for Antigravity IDE, Claude Desktop, OpenCode, or Cursor |
+| **Optional n8n Webhook Target** | `http://127.0.0.1:5678/webhook/agent-trigger` | Local webhook target for `n8n_agent_trigger` background automations |
 
----
-
-## 🔒 Security & Code Compliance
-
-All releases undergo automated security audits:
-- **Zero Hardcoded Secrets**: Scanned via custom AST and regex leak detectors (`git ls-files`).
-- **Safe Execution**: Command runners enforce strict argument serialization.
-- **Air-Gapped Memory Fallback**: TF-IDF cosine similarity fallback when ChromaDB or external embeddings are unreachable.
+If remote access is needed, pair `127.0.0.1:8000` with an authenticated Cloudflare Access Tunnel rather than committing ephemeral public quick-tunnel URLs.
 
 ---
 
-## 👨‍💻 Author & Credits
+## FastMCP Tool Ecosystem (20 Tools)
 
-- **Architect & Lead Developer:** Mast Anuj ([@m4stanuj](https://github.com/m4stanuj))
-- **Inference Infrastructure:** NVIDIA NIM Enterprise Cloud (H100 Tensor Core)
-- **Scraping Engine:** Powered by [Scrapling](https://github.com/D4Vinci/Scrapling) anti-detection core
+Registered directly in [`m4stclaw/servers/server_definitions.py`](m4stclaw/servers/server_definitions.py):
+
+- **Routing & Cache (3):** `router_classify`, `router_status`, `llm_query`
+- **3-Tier Memory (6):** `memory_get_session`, `memory_set_session`, `memory_add_episodic`, `memory_search_episodic`, `memory_add_semantic`, `memory_query_semantic`
+- **Execution, Browser, Scraping & Mesh (6):** `shell_execute`, `browser_visit`, `vision_analyze`, `scrapling_fetch`, `scrapling_search`, `mesh_run`
+- **Security & Automation (5):** `pentest_nmap`, `pentest_nuclei`, `pentest_shodan` (scope-locked to allowlisted targets), `composio_action`, `n8n_agent_trigger`
 
 ---
+
+## Security & Code Compliance
+
+- **Zero Hardcoded Secrets:** API keys are loaded from `.env` and masked in UI responses.
+- **Command Allow-Listing:** `shell_handler.py` blocks shell metacharacters (`;`, `&&`, `|`, `` ` ``, `$()`).
+- **Scope-Locked Security Scans:** `pentest_handler.py` enforces target allow-listing (`localhost` by default).
+- **Air-Gapped Memory Fallback:** Falls back cleanly to deterministic TF-IDF cosine similarity when vector embeddings are unavailable.
+
+---
+
+## Author & Attribution
+
+- **Architect:** Mast Anuj ([@m4stanuj](https://github.com/m4stanuj))
+- **Stealth Scraping Engine:** [Scrapling](https://github.com/D4Vinci/Scrapling)
+- **License:** [MIT](LICENSE)
 
 <div align="center">
-<b>M4STCLAW OS — Stay Unstoppable.</b>
+<b>M4STCLAW OS — Built by @m4stanuj</b>
 </div>

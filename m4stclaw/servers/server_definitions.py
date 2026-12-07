@@ -10,6 +10,7 @@ from typing import Optional, Dict, Any
 from mcp.server.fastmcp import FastMCP
 
 # Core router & memory modules
+import m4stclaw.core.config as config
 import m4stclaw.core.router as router
 import m4stclaw.core.fallback as fallback
 import m4stclaw.core.cache as cache
@@ -47,7 +48,7 @@ def router_classify(prompt: str) -> str:
 @mcp.tool(name="router_status")
 def router_status() -> str:
     """Returns the rotation and cooldown status of configured provider API keys."""
-    status = fallback.get_cooldowns_status()
+    status = config.get_cooldowns_status()
     if not status:
         return "All API keys are active and cooled down."
     return json.dumps({"active_cooldowns_sec": status}, indent=2)

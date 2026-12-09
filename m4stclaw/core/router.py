@@ -16,6 +16,15 @@ VALID_TASKS = [
     "agent", "write", "pentest", "offline"
 ]
 
+# Tie-break order, checked top-down when several chains score equally.
+# Artifact-specific chains outrank generic conversational ones so that
+# "write a python function" lands on `code`, never on `write`.
+# NOTE: every entry of VALID_TASKS must appear here exactly once.
+TASK_PRIORITY: List[str] = [
+    "pentest", "code", "vision", "research", "agent",
+    "write", "reasoning", "offline", "speed",
+]
+
 TASK_KEYWORDS: Dict[str, List[str]] = {
     "speed": [
         "quick", "fast", "time", "date", "hello", "hi", "convert", "translate",
@@ -74,9 +83,13 @@ def classify_task(prompt: str) -> str:
                 if kw in words:
                     scores[task] += 1
                     
-    best_task = max(scores, key=scores.get)
-    if scores[best_task] > 0:
-        log.info(f"Classified task: '{best_task}' (Score: {scores[best_task]})")
-        return best_task
-        
-    return "speed"  # default to speed chain for general queries
+    best_score = max(scores.values())
+    if best_score == 0:
+        return "speed"  # default to speed chain for general queries
+
+    # Deterministic tie-breaking: highest score wins, TASK_PRIORITY resolves ties.
+    # Using max(scores, key=scores.get) instead would silently fall back to dict
+    # insertion order (i.e. VALID_TASKS order), letting `speed` win every tie.
+    best_task = next(task for task in TASK_PRIORITY if scores[task] == best_score)
+    log.info(f"Classified task: '{best_task}' (Score: {best_score})")
+    return best_task

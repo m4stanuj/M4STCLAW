@@ -17,7 +17,7 @@
 
 **M4STCLAW** is a local-first Python + FastAPI + FastMCP autonomous agent operating system architected by **Mast Anuj ([@m4stanuj](https://github.com/m4stanuj))**. Designed for zero-local-VRAM workstations and free-tier APIs, it routes requests across 9 specialized task chains (`speed`, `reasoning`, `code`, `vision`, `research`, `agent`, `write`, `pentest`, `offline`), rotates provider API keys with cooldown tracking, preserves context across Working -> Episodic -> Semantic memory tiers, and exposes 20 MCP tools to IDE clients.
 
-[Quick Start](#-quick-start) • [Architecture](#-system-architecture) • [Capabilities](#-capabilities--trade-offs) • [FastMCP Tools](#-fastmcp-tool-ecosystem-20-tools) • [Dashboard & Endpoints](#-local-dashboard--optional-tunnels)
+[Quick Start](#quick-start) • [Architecture](#system-architecture) • [Capabilities](#capabilities--trade-offs) • [Demos](#demos) • [FastMCP Tools](#fastmcp-tool-ecosystem-20-tools) • [Dashboard & Endpoints](#local-dashboard--optional-tunnels)
 
 </div>
 
@@ -113,6 +113,16 @@ Open the local coordinator UI at `http://127.0.0.1:8000`.
 ```bash
 pytest tests/ -v
 ruff check m4stclaw tests
+```
+
+---
+
+## Demos
+
+Run the offline-safe quickstart demo (exercises 3-tier memory, 9-chain task routing, provider waterfall configuration, and `MeshOrchestrator` without requiring live API keys):
+
+```bash
+python demos/quickstart_demo.py
 ```
 
 ---

@@ -1,14 +1,13 @@
 """Tests for the semantic fuzzy cache module."""
 
-import time
 from m4stclaw.core.cache import (
-    normalize_text,
+    get_cache_stats,
+    get_cached_response,
     get_query_hash,
     get_word_similarity,
-    should_skip_cache,
-    get_cached_response,
+    normalize_text,
     set_cached_response,
-    get_cache_stats
+    should_skip_cache,
 )
 
 
@@ -73,7 +72,11 @@ def test_should_skip_cache_normal_queries():
 
 def test_cache_set_and_get():
     """Setting a cache entry and retrieving it should return the same value."""
-    set_cached_response("explain quicksort algorithm in detail", "Quicksort is a divide-and-conquer algorithm...", ttl_seconds=60)
+    set_cached_response(
+        "explain quicksort algorithm in detail",
+        "Quicksort is a divide-and-conquer algorithm...",
+        ttl_seconds=60,
+    )
     result = get_cached_response("explain quicksort algorithm in detail")
     assert result is not None
     assert "Quicksort" in result

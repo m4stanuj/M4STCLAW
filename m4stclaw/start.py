@@ -5,10 +5,10 @@ Performs dependency checks, resolves configuration directories, and runs
 the FastAPI dashboard coordinator on localhost.
 """
 
-import os
-import sys
 import logging
+import os
 import shutil
+import sys
 from pathlib import Path
 
 # Configure console logs
@@ -38,7 +38,7 @@ def check_dependencies() -> bool:
             __import__(module_name)
         except ImportError:
             missing.append(package_name)
-            
+
     if missing:
         log.error("Missing required dependencies!")
         print("\nPlease run the following command to install the missing libraries:")
@@ -46,7 +46,7 @@ def check_dependencies() -> bool:
         print("Or use the configured requirements.txt:")
         print("  pip install -r requirements.txt\n")
         return False
-        
+
     log.info("Dependency checks passed.")
     return True
 
@@ -54,7 +54,7 @@ def setup_config_directory():
     """Initializes local configuration folders and copies template files if needed."""
     from m4stclaw.core.config import CONFIG_DIR
     CONFIG_DIR.mkdir(parents=True, exist_ok=True)
-    
+
     env_file = CONFIG_DIR / ".env"
     if not env_file.exists():
         template_file = Path(".env.template")
@@ -77,22 +77,22 @@ def setup_config_directory():
 
 def main():
     log.info("Initializing M4STCLAW v3.6.0...")
-    
+
     if not check_dependencies():
         sys.exit(1)
-        
+
     setup_config_directory()
-    
+
     # Start the FastAPI Dashboard Server via Uvicorn
     import uvicorn
-    
+
     log.info("Starting M4STCLAW App Server on http://localhost:8000")
     print("\n" + "="*80)
     print("  M4STCLAW v3.6.0 Dashboard is running locally.")
     print("  - Web Dashboard:     http://localhost:8000")
     print("  - Unified MCP HTTP:  http://localhost:8000/mcp")
     print("="*80 + "\n")
-    
+
     # Listen strictly on loopback address (127.0.0.1) for secure deployment, allow overrides for containerization
     host = os.environ.get("M4STCLAW_HOST", "127.0.0.1")
     uvicorn.run(

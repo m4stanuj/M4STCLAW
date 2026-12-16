@@ -1,6 +1,7 @@
-import pytest
 from unittest.mock import patch
+
 from m4stclaw.core.mesh import MeshOrchestrator
+
 
 def mock_chat_complete(messages, task):
     # Simulate Coder Agent output
@@ -19,7 +20,7 @@ def test_mesh_orchestrator_success():
     with patch("m4stclaw.core.fallback.chat_complete", side_effect=mock_chat_complete):
         orchestrator = MeshOrchestrator()
         result = orchestrator.run_mesh_task("Write a function that returns world", max_iterations=2)
-        
+
         assert result["success"] is True
         assert result["rounds_run"] == 1
         assert "hello()" in result["final_code"]
@@ -28,7 +29,7 @@ def test_mesh_orchestrator_success():
 def test_mesh_orchestrator_audit_feedback_loop():
     """Verifies that coder revises the solution when auditor detects issues, succeeding in round 2."""
     call_count = 0
-    
+
     def mock_chat_complete_loop(messages, task):
         nonlocal call_count
         if task == "code":
@@ -47,7 +48,7 @@ def test_mesh_orchestrator_audit_feedback_loop():
     with patch("m4stclaw.core.fallback.chat_complete", side_effect=mock_chat_complete_loop):
         orchestrator = MeshOrchestrator()
         result = orchestrator.run_mesh_task("Write secure function", max_iterations=3)
-        
+
         assert result["success"] is True
         assert result["rounds_run"] == 2
         assert "secure()" in result["final_code"]

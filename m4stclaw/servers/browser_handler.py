@@ -5,11 +5,12 @@ Automates browser actions using Playwright (fetching pages, click selectors,
 input text, taking page screenshots). Fallbacks to HTTP client if Playwright is unavailable.
 """
 
+import logging
 import os
 import re
-import logging
-from typing import Dict, Any, Optional, List
 from pathlib import Path
+from typing import Any, Dict, Optional
+
 import httpx
 
 log = logging.getLogger("m4stclaw.servers.browser")
@@ -25,7 +26,9 @@ try:
 except ImportError:
     log.warning("Playwright is not installed. Browser handler will fall back to static HTTP crawls.")
 
-def visit_webpage(url: str, click_selector: Optional[str] = None, screenshot_name: Optional[str] = None) -> Dict[str, Any]:
+def visit_webpage(
+    url: str, click_selector: Optional[str] = None, screenshot_name: Optional[str] = None
+) -> Dict[str, Any]:
     """Visits a webpage, extracts content, clicks an optional selector, and takes a screenshot."""
     result = {
         "status": "error",
@@ -86,7 +89,10 @@ def visit_webpage(url: str, click_selector: Optional[str] = None, screenshot_nam
         log.info(f"Performing static HTTP request fallback for: {url}")
         with httpx.Client(timeout=10.0, follow_redirects=True) as client:
             headers = {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                "User-Agent": (
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+                    "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+                )
             }
             resp = client.get(url, headers=headers)
             resp.raise_for_status()

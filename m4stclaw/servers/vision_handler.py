@@ -5,11 +5,12 @@ Captures screen / analyzes screenshots using Pillow, OCR (pytesseract),
 and sends to Gemini multimodal vision models or local Ollama vision fallbacks.
 """
 
-import os
 import base64
 import logging
-from typing import Optional, Dict, Any
+import os
 from pathlib import Path
+from typing import Any, Dict, Optional
+
 from PIL import ImageGrab
 
 log = logging.getLogger("m4stclaw.servers.vision")
@@ -28,7 +29,7 @@ def capture_primary_screen(output_name: str = "primary_screen.png") -> Path:
     """Takes a screenshot of the primary display monitor."""
     SCREENSHOT_DIR.mkdir(parents=True, exist_ok=True)
     out_path = SCREENSHOT_DIR / output_name
-    
+
     # Capture display using Pillow
     img = ImageGrab.grab()
     img.save(out_path)
@@ -56,7 +57,7 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
         "analysis": "",
         "image_path": ""
     }
-    
+
     # Capture screen if no path provided
     if not image_path:
         try:
@@ -69,13 +70,13 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
         if not img_path.exists():
             result["analysis"] = f"ERROR: Image path not found: {image_path}"
             return result
-            
+
     result["image_path"] = str(img_path.resolve())
-    
+
     # 1. Execute local OCR
     if _ocr_available:
         result["ocr_text"] = perform_ocr(img_path)
-        
+
     # 2. Encode image to base64
     try:
         with open(img_path, "rb") as image_file:
@@ -83,7 +84,7 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
     except Exception as e:
         result["analysis"] = f"ERROR: Failed to read image: {e}"
         return result
-        
+
     # 3. Call Cloud Gemini or Local Ollama
     if use_ollama:
         # Call local Ollama LLaVA/vision model
@@ -108,16 +109,16 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
         from m4stclaw.core.config import get_keys_for_provider, get_next_key
         gemini_keys = get_keys_for_provider("gemini")
         key, key_idx = get_next_key("gemini", gemini_keys)
-        
+
         if key == "PLACEHOLDER_NO_KEY":
             result["analysis"] = "ERROR: No Gemini API Key configured for vision task."
             return result
-            
+
         try:
             import httpx
             log.info("Sending image to Gemini vision API...")
             url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={key}"
-            
+
             payload = {
                 "contents": [
                     {
@@ -133,7 +134,7 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
                     }
                 ]
             }
-            
+
             resp = httpx.post(url, json=payload, timeout=30.0)
             resp.raise_for_status()
             data = resp.json()
@@ -146,5 +147,5 @@ def analyze_image(prompt: str, image_path: Optional[str] = None, use_ollama: boo
         except Exception as e:
             log.error(f"Gemini vision API failed: {e}")
             result["analysis"] = f"Gemini vision API failed: {e}"
-            
+
     return result

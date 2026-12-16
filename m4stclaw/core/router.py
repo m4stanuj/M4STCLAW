@@ -5,8 +5,8 @@ Analyzes incoming queries and classifies them into one of the 9 specialized task
 Enforces whole-word matching to prevent substring collision bugs.
 """
 
-import re
 import logging
+import re
 from typing import Dict, List
 
 log = logging.getLogger("m4stclaw.core.router")
@@ -71,7 +71,7 @@ def classify_task(prompt: str) -> str:
     # Normalize punctuation and split into unique words
     words = set(re.sub(r'[^\w\s]', ' ', text).split())
     scores = {task: 0 for task in VALID_TASKS}
-    
+
     for task, keywords in TASK_KEYWORDS.items():
         for kw in keywords:
             # For multi-word phrases (e.g. "deep dive", "pull request")
@@ -82,7 +82,7 @@ def classify_task(prompt: str) -> str:
                 # Check for exact word boundaries
                 if kw in words:
                     scores[task] += 1
-                    
+
     best_score = max(scores.values())
     if best_score == 0:
         return "speed"  # default to speed chain for general queries

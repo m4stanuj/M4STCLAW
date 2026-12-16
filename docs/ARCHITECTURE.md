@@ -20,7 +20,7 @@
 │                                                                 │
 │  ◄── Semantic Cache (Jaccard 0.82+ threshold, 3600s TTL) ──►   │
 │  ◄── 3-Tier Memory (Working → Episodic → Semantic)         ──►  │
-│  ◄── 18 MCP Tools (Shell, Browser, Vision, Pentest, etc.) ──►  │
+│  ◄── 20 MCP Tools (Shell, Browser, Vision, Mesh, Pentest) ──►  │
 └─────────────────────────────────────────────────────────────────┘
 ```
 
@@ -35,7 +35,7 @@ m4stclaw/
 │   ├── cache.py        # Semantic fuzzy cache (Jaccard similarity)
 │   └── memory.py       # 3-tier: Working(T1) + Episodic(T2) + Semantic(T3)
 ├── servers/
-│   ├── server_definitions.py  # Unified FastMCP server (18 tools)
+│   ├── server_definitions.py  # Unified FastMCP server (20 tools)
 │   ├── shell_handler.py       # Sandboxed command execution
 │   ├── browser_handler.py     # Playwright + HTTP fallback
 │   ├── vision_handler.py      # OCR + Gemini/Ollama multimodal
@@ -65,10 +65,13 @@ m4stclaw/
 | `browser_visit`        | browser          | Navigate, interact, screenshot           |
 | `vision_analyze`       | vision           | OCR + multimodal image analysis          |
 | `scrapling_fetch`      | scrapling        | Anti-bot web content extraction          |
+| `scrapling_search`     | scrapling        | Anti-bot web search extraction           |
+| `mesh_run`             | mesh             | Multi-agent Coder/Auditor/Tester loop    |
 | `pentest_nmap`         | pentest          | Port scan (scope-restricted)             |
 | `pentest_nuclei`       | pentest          | Vulnerability template scan              |
 | `pentest_shodan`       | pentest          | Shodan IP reconnaissance                 |
 | `composio_action`      | composio         | Execute Composio integration             |
+| `n8n_agent_trigger`    | n8n              | Trigger local n8n automation webhook     |
 
 ## Task Chain Routing
 

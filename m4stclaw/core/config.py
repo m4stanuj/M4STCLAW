@@ -4,13 +4,13 @@ config.py — Configuration and API Key Manager
 Loads environment variables and rotates keys with thread-safe cooldowns.
 """
 
+import logging
 import os
 import re
-import time
-import logging
 import threading
-from typing import Dict, List, Tuple, Optional
+import time
 from pathlib import Path
+from typing import Dict, List, Tuple
 
 log = logging.getLogger("m4stclaw.core.config")
 
@@ -73,7 +73,7 @@ def _load_smart_keys() -> Dict[str, List[str]]:
     """Automatically categorizes keys prefixed with SMART_KEY_N."""
     uuid_pattern = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$', re.I)
     smart_keys: Dict[str, List[str]] = {}
-    
+
     for i in range(1, 60):
         val = os.getenv(f"SMART_KEY_{i}", "").strip()
         if not val:
@@ -102,7 +102,7 @@ def _load_smart_keys() -> Dict[str, List[str]]:
             # DeepSeek or Together fallback logic
             smart_keys.setdefault("DEEPSEEK", []).append(val)
             smart_keys.setdefault("TOGETHER", []).append(val)
-            
+
     return smart_keys
 
 _smart_map = _load_smart_keys()
@@ -111,11 +111,11 @@ def get_keys_for_provider(provider_name: str) -> List[str]:
     """Retrieve explicit keys and detected smart keys for a provider."""
     prefix = provider_name.upper()
     explicit = _load_keys(prefix)
-    
+
     # Reload smart keys dynamically to ensure new keys set via API are instantly detected
     global _smart_map
     _smart_map = _load_smart_keys()
-    
+
     smart = _smart_map.get(prefix, [])
     merged = list(dict.fromkeys(explicit + smart))
     return merged if merged else ["PLACEHOLDER_NO_KEY"]
@@ -127,24 +127,24 @@ def get_next_key(provider_name: str, keys: List[str]) -> Tuple[str, int]:
     """Returns the next available uncooled key for the provider."""
     if not keys or keys == ["PLACEHOLDER_NO_KEY"]:
         return "PLACEHOLDER_NO_KEY", 0
-        
+
     with _ROTATION_LOCK:
         now = time.time()
         start_idx = _key_indices.get(provider_name, 0)
         n_keys = len(keys)
-        
+
         for offset in range(n_keys):
             idx = (start_idx + offset) % n_keys
             key_id = f"{provider_name}:{idx}"
-            
+
             with _COOLDOWNS_LOCK:
                 cooldown_time = _COOLDOWNS.get(key_id, 0.0)
                 is_cooled = cooldown_time > now
-                
+
             if not is_cooled:
                 _key_indices[provider_name] = (idx + 1) % n_keys
                 return keys[idx], idx
-                
+
         # If all keys cooled, return the current index key anyway
         fallback_idx = start_idx % n_keys
         _key_indices[provider_name] = (fallback_idx + 1) % n_keys

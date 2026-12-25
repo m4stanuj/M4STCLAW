@@ -58,3 +58,16 @@ def test_priority_covers_every_valid_task():
 
     assert sorted(TASK_PRIORITY) == sorted(VALID_TASKS)
     assert len(set(TASK_PRIORITY)) == len(TASK_PRIORITY)
+
+
+def test_keyword_boundaries():
+    for prompt, task in [
+        ("Use (C++), please.", "code"),
+        ("C+++ is a label", "speed"),
+        ("The file is named widgetc++", "speed"),
+        ("SQL, please!", "code"),
+        ("This shell has a pythonista theme", "speed"),
+        ("Can we DEEP DIVE into gardening?", "research"),
+        ("", "speed"),
+    ]:
+        assert classify_task(prompt) == task, prompt

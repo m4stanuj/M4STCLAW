@@ -1,6 +1,6 @@
 """M4STCLAW — Setup Configuration"""
 
-from setuptools import setup, find_packages
+from setuptools import find_packages, setup
 
 setup(
     name="m4stclaw",
@@ -23,8 +23,9 @@ setup(
         "uvicorn>=0.24.0",
         "httpx>=0.25.0",
         "pydantic>=2.5.0",
-        "mcp>=1,<2",
+        "mcp>=1.0.0,<2.0.0",
         "pillow>=10.0.0",
+        "requests>=2.31.0",
     ],
     extras_require={
         "full": [

@@ -6,23 +6,26 @@ Defines and registers all M4STCLAW MCP tools under a single fastmcp client serve
 
 import json
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional
+
 from mcp.server.fastmcp import FastMCP
 
-# Core router & memory modules
-import m4stclaw.core.router as router
-import m4stclaw.core.fallback as fallback
 import m4stclaw.core.cache as cache
+
+# Core router & memory modules
+import m4stclaw.core.config as config
+import m4stclaw.core.fallback as fallback
 import m4stclaw.core.memory as memory
-from m4stclaw.core.mesh import MeshOrchestrator
+import m4stclaw.core.router as router
+import m4stclaw.servers.browser_handler as browser
+import m4stclaw.servers.composio_handler as composio
+import m4stclaw.servers.pentest_handler as pentest
+import m4stclaw.servers.scrapling_handler as scrapling
 
 # MCP server handlers
 import m4stclaw.servers.shell_handler as shell
-import m4stclaw.servers.browser_handler as browser
 import m4stclaw.servers.vision_handler as vision
-import m4stclaw.servers.scrapling_handler as scrapling
-import m4stclaw.servers.pentest_handler as pentest
-import m4stclaw.servers.composio_handler as composio
+from m4stclaw.core.mesh import MeshOrchestrator
 
 log = logging.getLogger("m4stclaw.servers.definitions")
 
@@ -47,7 +50,7 @@ def router_classify(prompt: str) -> str:
 @mcp.tool(name="router_status")
 def router_status() -> str:
     """Returns the rotation and cooldown status of configured provider API keys."""
-    status = fallback.get_cooldowns_status()
+    status = config.get_cooldowns_status()
     if not status:
         return "All API keys are active and cooled down."
     return json.dumps({"active_cooldowns_sec": status}, indent=2)
@@ -59,11 +62,11 @@ def llm_query(prompt: str, task: str = "speed", use_cache: bool = True) -> str:
         cached = cache.get_cached_response(prompt)
         if cached:
             return cached
-            
+
     # Retrieve relevant semantic memories (T3)
     memories = memory.query_semantic_memory(prompt, limit=3)
     messages = []
-    
+
     if memories:
         context_blocks = []
         for mem in memories:
@@ -71,24 +74,30 @@ def llm_query(prompt: str, task: str = "speed", use_cache: bool = True) -> str:
             meta = mem.get("metadata", {})
             source = meta.get("source", "past interaction")
             context_blocks.append(f"- Memory (Source: {source}): {text}")
-            
+
         mem_preamble = (
             "You have access to the following relevant memories from past interactions:\n"
             + "\n".join(context_blocks) + "\n\n"
             "Incorporate this context if relevant to help answer the user query.\n\n"
         )
         messages = [
-            {"role": "system", "content": "You are M4STCLAW, a powerful agent mesh network framework. Use retrieved memories to provide continuity across sessions."},
+            {
+                "role": "system",
+                "content": (
+                    "You are M4STCLAW, a powerful agent mesh network framework. "
+                    "Use retrieved memories to provide continuity across sessions."
+                ),
+            },
             {"role": "user", "content": mem_preamble + prompt}
         ]
     else:
         messages = [{"role": "user", "content": prompt}]
-        
+
     response = fallback.chat_complete(messages, task=task)
-    
+
     if use_cache and not response.startswith("ERROR:"):
         cache.set_cached_response(prompt, response)
-        
+
     return response
 
 # ═══════════════════════════════════════════════════════════════
@@ -128,7 +137,7 @@ def memory_add_semantic(text: str, metadata_json: Optional[str] = None) -> str:
             metadata = json.loads(metadata_json)
         except Exception as e:
             return f"ERROR: Invalid JSON metadata: {e}"
-            
+
     memory.add_semantic_memory(text, metadata)
     return "Semantic document memory embedded successfully."
 
@@ -191,7 +200,7 @@ def composio_action(action_name: str, parameters_json: str) -> str:
         params = json.loads(parameters_json)
     except Exception as e:
         return f"ERROR: Invalid parameters JSON: {e}"
-        
+
     res = composio.run_composio_action(action_name, params)
     return json.dumps(res, indent=2)
 

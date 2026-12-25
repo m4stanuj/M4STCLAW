@@ -5,8 +5,8 @@ Analyzes incoming queries and classifies them into one of the 9 specialized task
 Enforces whole-word matching to prevent substring collision bugs.
 """
 
-import re
 import logging
+import re
 from typing import Dict, List
 
 log = logging.getLogger("m4stclaw.core.router")
@@ -14,6 +14,15 @@ log = logging.getLogger("m4stclaw.core.router")
 VALID_TASKS = [
     "speed", "reasoning", "code", "vision", "research",
     "agent", "write", "pentest", "offline"
+]
+
+# Tie-break order, checked top-down when several chains score equally.
+# Artifact-specific chains outrank generic conversational ones so that
+# "write a python function" lands on `code`, never on `write`.
+# NOTE: every entry of VALID_TASKS must appear here exactly once.
+TASK_PRIORITY: List[str] = [
+    "pentest", "code", "vision", "research", "agent",
+    "write", "reasoning", "offline", "speed",
 ]
 
 TASK_KEYWORDS: Dict[str, List[str]] = {
@@ -61,10 +70,11 @@ def classify_task(prompt: str) -> str:
     text = prompt.lower()
     # Normalize punctuation and split into unique words
     words = set(re.sub(r'[^\w\s]', ' ', text).split())
+    # Punctuation stripping loses the plus signs in the C++ keyword.
     if re.search(r'(?<![\w+])c\+\+(?![\w+])', text):
         words.add("c++")
     scores = {task: 0 for task in VALID_TASKS}
-    
+
     for task, keywords in TASK_KEYWORDS.items():
         for kw in keywords:
             # For multi-word phrases (e.g. "deep dive", "pull request")
@@ -75,10 +85,14 @@ def classify_task(prompt: str) -> str:
                 # Check for exact word boundaries
                 if kw in words:
                     scores[task] += 1
-                    
-    best_task = max(scores, key=scores.get)
-    if scores[best_task] > 0:
-        log.info(f"Classified task: '{best_task}' (Score: {scores[best_task]})")
-        return best_task
-        
-    return "speed"  # default to speed chain for general queries
+
+    best_score = max(scores.values())
+    if best_score == 0:
+        return "speed"  # default to speed chain for general queries
+
+    # Deterministic tie-breaking: highest score wins, TASK_PRIORITY resolves ties.
+    # Using max(scores, key=scores.get) instead would silently fall back to dict
+    # insertion order (i.e. VALID_TASKS order), letting `speed` win every tie.
+    best_task = next(task for task in TASK_PRIORITY if scores[task] == best_score)
+    log.info(f"Classified task: '{best_task}' (Score: {best_score})")
+    return best_task

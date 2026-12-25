@@ -1,12 +1,6 @@
 """Tests for the configuration and key rotation module."""
 
-import os
-from m4stclaw.core.config import (
-    get_keys_for_provider,
-    get_next_key,
-    set_cooldown,
-    get_cooldowns_status
-)
+from m4stclaw.core.config import get_cooldowns_status, get_keys_for_provider, get_next_key, set_cooldown
 
 
 def test_placeholder_key_for_unknown_provider():

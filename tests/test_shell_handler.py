@@ -1,6 +1,6 @@
 """Tests for the shell command execution handler."""
 
-from m4stclaw.servers.shell_handler import is_command_safe, ALLOWED_BINARIES
+from m4stclaw.servers.shell_handler import is_command_safe
 
 
 def test_allowed_commands_pass():
